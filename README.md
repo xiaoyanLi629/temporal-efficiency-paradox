@@ -17,10 +17,12 @@
 
 <picture>
   <source srcset="docs/assets/hero.webp" type="image/webp">
-  <img src="docs/assets/hero.gif" alt="Animated redraw of Table 1: temporal dynamics speed, ridge and LSTM encoding accuracy and LSTM gain for the seven cortical networks, fastest first." width="640">
+  <img src="docs/assets/hero.gif" alt="Animation in four parts. The question: a fast and a slow network signal with their speed (TDS 1.20 and 0.64), and the hypothesis that slower networks benefit more from longer temporal context. The data: film, 520 stimulus features per time point and the responses of seven cortical networks. The models: a window of 25 time points averaged for ridge regression, 20 time points concatenated into 10,400 inputs for ridge regression, and the same 20 time points read in order by an LSTM. The result: the LSTM gain over ridge lies between 47.5% and 57.4% in all seven networks, whatever their speed." width="640">
 </picture>
 
-<sub>Animated redraw of Table 1 of the paper: speed of dynamics (TDS), ridge and LSTM encoding accuracy for each network.</sub>
+<sub>The paper in four parts: the question, the data, the three ways of using earlier stimulus features, and the result (numbers from the Methods and Table 1). The signals, spectra and feature values are schematic drawings, not recordings.</sub>
+
+<sub>See the <a href="https://lixiaoyan629.com/projects/tep/">project page</a> for the interactive figures.</sub>
 
 </div>
 
@@ -58,7 +60,23 @@ Three measures are computed for each of seven networks (Visual, Somatomotor, Dor
 - **Temporal Window Gain (TWG)** is the ridge-regression encoding accuracy for a long window of 25 time points (20 past and 5 future, about 37 s) minus the accuracy for a single time point (about 1.5 s). Features inside a window are averaged. Implemented in `03_encoding.py`.
 - **Dynamic Connectivity Stability (DCS)** is 1 − σ/μ of the mean within-network connectivity across sliding windows of 30 time points (step 10), with 20 regions sampled per network. The paper calls this analysis exploratory. Implemented in `02_dynamic_fc.py`.
 
+<p align="center">
+  <picture>
+    <source srcset="docs/assets/tds.webp" type="image/webp">
+    <img src="docs/assets/tds.gif" alt="A schematic signal of one region is split into a slow part (0.01 to 0.07 Hz) and a fast part (0.07 to 0.25 Hz); its power spectrum is divided at 0.07 Hz and the ratio of the two areas is shown as TDS. The drawing then steps through the seven networks, from Ventral Attention at 0.64 to Frontoparietal at 1.20." width="640">
+  </picture><br>
+  <sub>How TDS is computed (the paper's Eq. 1), followed by the seven network values of Table 1. The signal and the spectrum are schematic: they are synthesised so that the ratio of fast to slow power equals each printed TDS.</sub>
+</p>
+
 The model comparison in `06_lstm_comparison.py` trains an LSTM (two layers, hidden size 64, dropout 0.3, 20-time-point sequences, 30 epochs, Adam with learning rate 0.001) and a ridge regression (α = 1000) on the same 20-time-point sequences, with the ridge model receiving the features concatenated. Separate models are fitted for each participant, network and sampled region (10 regions per network). Improvement is (LSTM *r* − ridge *r*) / ridge *r*.
+
+<p align="center">
+  <picture>
+    <source srcset="docs/assets/lstm.webp" type="image/webp">
+    <img src="docs/assets/lstm.gif" alt="Upper row: 20 columns of schematic features are joined into 10,400 inputs for ridge regression, and a predicted trace is drawn over a measured trace with ridge r = 0.386. Lower row: an LSTM with two layers reads the same 20 columns in order and passes its final state to a fully connected layer, with LSTM r = 0.582. The last line computes the gain, (0.582 − 0.386) ÷ 0.386 = +50.8%." width="640">
+  </picture><br>
+  <sub>The model comparison, with the Default Mode network as the worked example (the paper's Eqs. 3–4 and Table 1). The traces are schematic: they are constructed to have exactly the printed correlations and are neither model output nor recordings.</sub>
+</p>
 
 ```mermaid
 flowchart LR
