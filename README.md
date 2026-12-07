@@ -17,10 +17,10 @@
 
 <picture>
   <source srcset="docs/assets/hero.webp" type="image/webp">
-  <img src="docs/assets/hero.gif" alt="Animation in four parts. The question: a fast and a slow network signal with their speed (TDS 1.20 and 0.64), and the hypothesis that slower networks benefit more from longer temporal context. The data: film, 520 stimulus features per time point and the responses of seven cortical networks. The models: a window of 25 time points averaged for ridge regression, 20 time points concatenated into 10,400 inputs for ridge regression, and the same 20 time points read in order by an LSTM. The result: the LSTM gain over ridge lies between 47.5% and 57.4% in all seven networks, whatever their speed." width="640">
+  <img src="docs/assets/hero.gif" alt="Animation in five steps, tabs along the top: Record, Speed, Context, Models, Reported result. Record: the responses of 1,000 cortical regions during one episode as a heat map, the 520 stimulus features under it, and one region (84) and one time point (144) marked. Speed: the response of region 84 split into a slow and a fast part, its power spectrum with the two bands shaded, the ratio of their areas, then all 1,000 spectra sorted by that ratio and the seven group values. Context: a window of 1 and of 25 film-feature columns and the mean of the 25, the accuracy of a ridge regression against window length, and a histogram of the accuracy change for all 1,000 regions. Models: one window of 20 time points passed through a ridge regression and through a two-layer LSTM, each ending in a prediction. Reported result: Table 1 as printed in the paper, with ridge and LSTM accuracy for the seven networks and the LSTM gain of 47.5% to 57.4%." width="640">
 </picture>
 
-<sub>The paper in four parts: the question, the data, the three ways of using earlier stimulus features, and the result (numbers from the Methods and Table 1). The signals, spectra and feature values are schematic drawings, not recordings.</sub>
+<sub>The paper in five steps, following one region (number 84) and one time point of one episode: the recording, the speed of a region (TDS), the temporal context (TWG), the two models, and the accuracies printed in Table 1. The responses, spectra and film features are real data of the Algonauts 2025 challenge (first half of Friends season 5 episode 21; mean of the four participants; Courtois NeuroMod). The layer sizes and internal states in step 4 belong to a ridge regression and an LSTM that were fitted for the animation with the settings of the paper; they are not the models behind the paper's tables.</sub>
 
 <sub>See the <a href="https://lixiaoyan629.com/projects/tep/">project page</a> for the interactive figures.</sub>
 
@@ -63,9 +63,9 @@ Three measures are computed for each of seven networks (Visual, Somatomotor, Dor
 <p align="center">
   <picture>
     <source srcset="docs/assets/tds.webp" type="image/webp">
-    <img src="docs/assets/tds.gif" alt="A schematic signal of one region is split into a slow part (0.01 to 0.07 Hz) and a fast part (0.07 to 0.25 Hz); its power spectrum is divided at 0.07 Hz and the ratio of the two areas is shown as TDS. The drawing then steps through the seven networks, from Ventral Attention at 0.64 to Frontoparietal at 1.20." width="640">
+    <img src="docs/assets/tds.gif" alt="Animation in three steps. Responses: the response of four of the 1,000 cortical regions over the first half of one episode, from the fastest region at the top to the slowest at the bottom. Spectra: the power spectrum of each, with the band from 0.01 to 0.07 Hz shaded blue, the band from 0.07 to 0.25 Hz shaded amber, and the area of each band written in it. Speed: the amber area divided by the blue area is the TDS of the region, 3.03, 0.72, 0.51 and 0.37 for the four regions as drawn." width="640">
   </picture><br>
-  <sub>How TDS is computed (the paper's Eq. 1), followed by the seven network values of Table 1. The signal and the spectrum are schematic: they are synthesised so that the ratio of fast to slow power equals each printed TDS.</sub>
+  <sub>How TDS is computed (the paper's Eq. 1) for four of the 1,000 regions of the Schaefer atlas. Responses and spectra are real data of the Algonauts 2025 challenge (first half of Friends season 5 episode 21; mean of the four participants; Courtois NeuroMod). The areas and ratios are computed on the spectra as drawn; the TDS values used elsewhere are the means of the four participants' own values (for example 0.52 for region 84).</sub>
 </p>
 
 The model comparison in `06_lstm_comparison.py` trains an LSTM (two layers, hidden size 64, dropout 0.3, 20-time-point sequences, 30 epochs, Adam with learning rate 0.001) and a ridge regression (α = 1000) on the same 20-time-point sequences, with the ridge model receiving the features concatenated. Separate models are fitted for each participant, network and sampled region (10 regions per network). Improvement is (LSTM *r* − ridge *r*) / ridge *r*.
@@ -73,9 +73,9 @@ The model comparison in `06_lstm_comparison.py` trains an LSTM (two layers, hidd
 <p align="center">
   <picture>
     <source srcset="docs/assets/lstm.webp" type="image/webp">
-    <img src="docs/assets/lstm.gif" alt="Upper row: 20 columns of schematic features are joined into 10,400 inputs for ridge regression, and a predicted trace is drawn over a measured trace with ridge r = 0.386. Lower row: an LSTM with two layers reads the same 20 columns in order and passes its final state to a fully connected layer, with LSTM r = 0.582. The last line computes the gain, (0.582 − 0.386) ÷ 0.386 = +50.8%." width="640">
+    <img src="docs/assets/lstm.gif" alt="Animation in three steps. Input and ridge regression: the 20 by 520 standardised film features before one time point, the measured response of region 84 at that time point, and the contribution of each of the 20 time points to the ridge prediction, added up to 0.64. LSTM: the states of the two layers over the 20 time points, a last state turned into 0.70 by two small layers. Time points used: the contribution of each time point for both models on one axis." width="640">
   </picture><br>
-  <sub>The model comparison, with the Default Mode network as the worked example (the paper's Eqs. 3–4 and Table 1). The traces are schematic: they are constructed to have exactly the printed correlations and are neither model output nor recordings.</sub>
+  <sub>One window of 20 time points followed through a ridge regression and an LSTM that were fitted for the animation to the mean response of region 84, with the settings of the paper (the paper's Eqs. 3 and 4). They are not the models behind the paper's tables, and the animation makes no statement about their accuracy; the accuracies are those of Table 1. The states, contributions and predictions are read from the fitted models.</sub>
 </p>
 
 ```mermaid
@@ -137,7 +137,7 @@ The gains are means over four participants.
 
 ## Data
 
-The fMRI data are not included. They come from the Algonauts 2025 Challenge, which derives from the Courtois NeuroMod project: four adults (sub-01, sub-02, sub-03, sub-05) who watched *Friends* seasons 1–6 and four feature films, parcellated with the Schaefer 2018 atlas (1,000 parcels, 7 networks; repetition time 1.49 s). Obtain the data from the [Algonauts 2025 page](https://algonautsproject.com/) under its terms of use and place it in a folder named `data` next to this repository, laid out as the scripts read it:
+The fMRI data are not included. They come from the Algonauts 2025 Challenge, which derives from the Courtois NeuroMod project: four adults who watched *Friends* seasons 1–6 and four feature films, parcellated with the Schaefer 2018 atlas (1,000 parcels, 7 networks; repetition time 1.49 s). Obtain the data from the [Algonauts 2025 page](https://algonautsproject.com/) under its terms of use and place it in a folder named `data` next to this repository, laid out as the scripts read it:
 
 ```text
 data/
